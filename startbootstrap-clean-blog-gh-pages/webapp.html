@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Ski Snake Game</title>
+    <link rel="stylesheet" href="Aistyles.css">
+</head>
+
+<body>
+
+<div class="container">
+    <h1>🎿 Ski Snake Game</h1>
+    <p>Use arrow keys to collect snow (white) and avoid trees (green)</p>
+
+    <canvas id="game" width="400" height="400"></canvas>
+
+    <p id="score">Score: 0</p>
+
+    <button onclick="restartGame()">Restart Game</button>
+
+    <a href="index.html">Back to Home Page</a>
+</div>
+
+<script>
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+
+let box = 20;
+
+let skier;
+let direction;
+let snow;
+let trees;
+let score;
+let game;
+
+// random position
+function randomPosition() {
+    return {
+        x: Math.floor(Math.random() * 20) * box,
+        y: Math.floor(Math.random() * 20) * box
+    };
+}
+
+// restart game
+function restartGame() {
+    skier = [{x: 200, y: 200}];
+    direction = "RIGHT";
+    snow = randomPosition();
+    trees = [randomPosition()];
+    score = 0;
+
+    document.getElementById("score").innerText = "Score: 0";
+
+    clearInterval(game);
+    game = setInterval(draw, 120);
+}
+
+// controls
+document.addEventListener("keydown", function(e) {
+    if (e.key === "ArrowUp" && direction !== "DOWN") direction = "UP";
+    if (e.key === "ArrowDown" && direction !== "UP") direction = "DOWN";
+    if (e.key === "ArrowLeft" && direction !== "RIGHT") direction = "LEFT";
+    if (e.key === "ArrowRight" && direction !== "LEFT") direction = "RIGHT";
+});
+
+// draw game
+function draw() {
+    ctx.fillStyle = "#eef6fb";
+    ctx.fillRect(0, 0, 400, 400);
+
+    // grid
+    ctx.strokeStyle = "#d0e4f5";
+    for (let i = 0; i < 400; i += box) {
+        ctx.strokeRect(i, 0, box, 400);
+        ctx.strokeRect(0, i, 400, box);
+    }
+
+    // skier
+    for (let i = 0; i < skier.length; i++) {
+        ctx.fillStyle = (i === 0) ? "#003366" : "#3399ff";
+        ctx.fillRect(skier[i].x, skier[i].y, box, box);
+    }
+
+    // snow
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(snow.x, snow.y, box, box);
+
+    // trees
+    ctx.fillStyle = "green";
+    for (let i = 0; i < trees.length; i++) {
+        ctx.fillRect(trees[i].x, trees[i].y, box, box);
+    }
+
+    let headX = skier[0].x;
+    let headY = skier[0].y;
+
+    if (direction === "UP") headY -= box;
+    if (direction === "DOWN") headY += box;
+    if (direction === "LEFT") headX -= box;
+    if (direction === "RIGHT") headX += box;
+
+    // eat snow
+    if (headX === snow.x && headY === snow.y) {
+        score++;
+        document.getElementById("score").innerText = "Score: " + score;
+        snow = randomPosition();
+
+        // add tree every time you score
+        trees.push(randomPosition());
+    } else {
+        skier.pop();
+    }
+
+    let newHead = {x: headX, y: headY};
+
+    // collision
+    if (
+        headX < 0 || headX >= 400 ||
+        headY < 0 || headY >= 400 ||
+        trees.some(t => t.x === headX && t.y === headY)
+    ) {
+        clearInterval(game);
+        alert("Game Over! Score: " + score);
+    }
+
+    skier.unshift(newHead);
+}
+
+// start game
+restartGame();
+</script>
+
+</body>
+</html>
